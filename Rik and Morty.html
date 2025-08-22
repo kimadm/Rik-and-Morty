@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рик и Морти - Исследователь Измерений</title>
+    <meta name="description" content="Исследуй вселенную Рика и Морти: персонажи, локации, эпизоды.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --accent: #00d2d3;
+            --accent-hover: #00b4b5;
+            --border: #475569;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent: #0ea5e9;
+            --accent-hover: #0284c7;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+        /* Анимации */
+        @keyframes teleport {
+            0% { opacity: 0; transform: scale(0.8) rotate(-5deg); }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+        @keyframes scan {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(100%); }
+        }
+        .card {
+            animation: teleport 0.4s ease-out;
+        }
+        .tab-active::after,
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--accent);
+        }
+        .modal-content {
+            animation: teleport 0.5s ease-out;
+            transform-origin: top;
+        }
+        .header {
+            background: var(--bg-secondary);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .nav-link {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--accent);
+            background: var(--bg-card);
+        }
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .search-section {
+            margin-bottom: 3rem;
+        }
+        .search-container {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .filter-select {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #001e3c, #003b73);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .card-image::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255, 255, 255, 0.05) 10px,
+                    rgba(255, 255, 255, 0.05) 20px
+                );
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+        }
+        .card-content {
+            padding: 1.5rem;
+        }
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        .card-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        .card-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .tag {
+            background: var(--accent);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .rick-fact {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            font-style: italic;
+            color: var(--accent);
+            text-align: center;
+            border-left: 4px solid var(--accent);
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        .pagination-btn {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 44px;
+        }
+        .pagination-btn:hover:not(:disabled) {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .pagination-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 2rem;
+        }
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .modal-close:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+        .modal-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            overflow: hidden;
+            border: 3px solid var(--accent);
+        }
+        .modal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .modal-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+        .modal-info {
+            display: grid;
+            gap: 1rem;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+        .info-label {
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+        .info-value {
+            color: var(--text-primary);
+        }
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav {
+                gap: 0.5rem;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .search-container {
+                flex-direction: column;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal-content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span>🛸</span>
+                <span>Рик и Морти</span>
+            </div>
+            <nav class="nav" role="navigation" aria-label="Основная навигация">
+                <button class="nav-link active" data-tab="characters" aria-label="Показать персонажей">Персонажи</button>
+                <button class="nav-link" data-tab="locations" aria-label="Показать локации">Локации</button>
+                <button class="nav-link" data-tab="episodes" aria-label="Показать эпизоды">Эпизоды</button>
+                <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">🌙</button>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <section class="search-section">
+            <div class="search-container">
+                <label for="searchInput" class="sr-only">Поиск</label>
+                <input type="text" class="search-input" id="searchInput" placeholder="Поиск..." aria-label="Поиск по имени или виду">
+                <label for="filterSelect" class="sr-only">Фильтр</label>
+                <select class="filter-select" id="filterSelect" aria-label="Фильтр по статусу или типу">
+                    <option value="all">Все статусы</option>
+                    <option value="alive">Живые</option>
+                    <option value="dead">Мёртвые</option>
+                    <option value="unknown">Неизвестно</option>
+                </select>
+            </div>
+        </section>
+        <div class="rick-fact" id="rickFact" style="display: none;">
+            Загрузка мудрости...
+        </div>
+        <div class="loading" id="loading" style="display: none;">
+            Загрузка данных...
+        </div>
+        <section class="cards-grid" id="cardsGrid" aria-live="polite"></section>
+        <div class="no-results" id="noResults" style="display: none;">
+            <h3>🪐 Ничего не найдено</h3>
+            <p>Видимо, это измерение пустое... Или Рик всё сломал.</p>
+            <p>Попробуй ввести что-то вроде "Рик" или "живой".</p>
+        </div>
+        <nav class="pagination" id="pagination" aria-label="Навигация по страницам"></nav>
+    </main>
+    <div class="modal-overlay" id="modalOverlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-content" tabindex="-1">
+            <button class="modal-close" id="modalClose" aria-label="Закрыть модальное окно">&times;</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Состояние приложения
+        let currentTab = 'characters';
+        let currentPage = 1;
+        let searchTerm = '';
+        let filterValue = 'all';
+        const itemsPerPage = 8;
+
+        // Цитаты Рика
+        const rickQuotes = [
+            "Wubba Lubba Dub Dub!",
+            "I'm Pickle Riiiiick!",
+            "That's not a butt, Jerry, that's a boulder!",
+            "Nobody exists on purpose, nobody belongs anywhere, everybody's gonna die. Come watch TV.",
+            "Don't think about it that way. It's not that bad. It's just a different dimension!",
+            "Science is true. So if you can't handle science, go home!"
+        ];
+
+        // Утилиты
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Функции работы с данными
+        async function fetchCharacters() {
+            const res = await fetch('https://rickandmortyapi.com/api/character');
+            return await res.json();
+        }
+
+        async function fetchLocations() {
+            const res = await fetch('https://rickandmortyapi.com/api/location');
+            return await res.json();
+        }
+
+        async function fetchEpisodes() {
+            const res = await fetch('https://rickandmortyapi.com/api/episode');
+            return await res.json();
+        }
+
+        // Фильтрация
+        function filterBySearch(items, term) {
+            if (!term.trim()) return items;
+            const searchTerm = term.toLowerCase();
+            return items.filter(item =>
+                item.name.toLowerCase().includes(searchTerm) ||
+                (item.species && item.species.toLowerCase().includes(searchTerm)) ||
+                (item.status && item.status.toLowerCase().includes(searchTerm))
+            );
+        }
+
+        function filterByCategory(items, category, tab) {
+            if (category === 'all') return items;
+            switch (tab) {
+                case 'characters': return items.filter(item => item.status === category);
+                case 'locations': return items.filter(item => item.type.toLowerCase().includes(category.toLowerCase()));
+                case 'episodes': return category.startsWith('s') ? items.filter(item => item.episode.toLowerCase().startsWith(category)) : items;
+                default: return items;
+            }
+        }
+
+        function paginate(items, page, perPage) {
+            const startIndex = (page - 1) * perPage;
+            const endIndex = startIndex + perPage;
+            return {
+                items: items.slice(startIndex, endIndex),
+                totalPages: Math.ceil(items.length / perPage),
+                currentPage: page,
+                totalItems: items.length
+            };
+        }
+
+        // Компоненты
+        function createCard(item, type) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            let subtitle, tags;
+            switch (type) {
+                case 'characters':
+                    subtitle = `${item.species} • ${item.status}`;
+                    tags = [item.gender, item.location.name];
+                    break;
+                case 'locations':
+                    subtitle = `${item.type} • ${item.hours}`;
+                    tags = [`${item.residents.length} жителей`];
+                    break;
+                case 'episodes':
+                    subtitle = `${item.episode} • ${item.air_date}`;
+                    tags = [`${item.characters.length} персонажей`];
+                    break;
+                default:
+                    subtitle = '';
+                    tags = [];
+            }
+            card.innerHTML = `
+                <div class="card-image">
+                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/300x200?text=No+Image&bg=282c34&fg=white'">
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">${item.name}</h3>
+                    <p class="card-subtitle">${subtitle}</p>
+                    <div class="card-tags">
+                        ${tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+            card.onclick = () => showModal(item, type);
+            return card;
+        }
+
+        function createPagination(currentPage, totalPages) {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            if (totalPages <= 1) {
+                pagination.style.display = 'none';
+                return;
+            }
+            pagination.style.display = 'flex';
+
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'pagination-btn';
+            prevBtn.textContent = '←';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => changePage(currentPage - 1);
+            pagination.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+                pageBtn.textContent = i;
+                pageBtn.onclick = () => changePage(i);
+                pagination.appendChild(pageBtn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'pagination-btn';
+            nextBtn.textContent = '→';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => changePage(currentPage + 1);
+            pagination.appendChild(nextBtn);
+        }
+
+        function showModal(item, type) {
+            const modal = document.getElementById('modalOverlay');
+            const modalBody = document.getElementById('modalBody');
+            let modalInfo;
+            switch (type) {
+                case 'characters':
+                    modalInfo = [
+                        { label: 'Статус', value: item.status },
+                        { label: 'Вид', value: item.species },
+                        { label: 'Пол', value: item.gender },
+                        { label: 'Происхождение', value: item.origin.name },
+                        { label: 'Местоположение', value: item.location.name },
+                        { label: 'Описание', value: item.description || 'Нет описания' }
+                    ];
+                    break;
+                case 'locations':
+                    modalInfo = [
+                        { label: 'Тип', value: item.type },
+                        { label: 'Измерение', value: item.health },
+                        { label: 'Жители', value: item.residents.join(', ') || 'Нет известных жителей' },
+                        { label: 'Описание', value: item.description || 'Нет описания' }
+                    ];
+                    break;
+                case 'episodes':
+                    modalInfo = [
+                        { label: 'Эпизод', value: item.episode },
+                        { label: 'Дата выхода', value: item.air_date },
+                        { label: 'Персонажи', value: item.characters.join(', ') },
+                        { label: 'Описание', value: item.description || 'Нет описания' }
+                    ];
+                    break;
+            }
+
+            modalBody.innerHTML = `
+                <div class="modal-image">
+                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/150x150?text=?&bg=282c34&fg=white'">
+                </div>
+                <h2 id="modalTitle" class="modal-title">${item.name}</h2>
+                <div class="modal-info">
+                    ${modalInfo.map(info => `
+                        <div class="info-row">
+                            <span class="info-label">${info.label}</span>
+                            <span class="info-value">${info.value}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        // Основные функции
+        async function loadData() {
+            const loading = document.getElementById('loading');
+            loading.style.display = 'flex';
+            try {
+                const [characters, locations, episodes] = await Promise.all([
+                    fetchCharacters(),
+                    fetchLocations(),
+                    fetchEpisodes()
+                ]);
+                data.characters = characters.results;
+                data.locations = locations.results;
+                data.episodes = episodes.results;
+                render();
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                document.getElementById('noResults').textContent = 'Ошибка загрузки данных. Попробуйте позже.';
+                document.getElementById('noResults').style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function getCurrentData() {
+            return data[currentTab] || [];
+        }
+
+        function getFilteredData() {
+            let items = getCurrentData();
+            items = filterBySearch(items, searchTerm);
+            items = filterByCategory(items, filterValue, currentTab);
+            return items;
+        }
+
+        function showRandomFact() {
+            const factEl = document.getElementById('rickFact');
+            if (currentTab === 'characters' && rickQuotes.length > 0) {
+                factEl.textContent = `"${rickQuotes[Math.floor(Math.random() * rickQuotes.length)]}" — Рик`;
+                factEl.style.display = 'block';
+            } else {
+                factEl.style.display = 'none';
+            }
+        }
+
+        function render() {
+            const cardsGrid = document.getElementById('cardsGrid');
+            const noResults = document.getElementById('noResults');
+            const filteredData = getFilteredData();
+            const paginatedData = paginate(filteredData, currentPage, itemsPerPage);
+            cardsGrid.innerHTML = '';
+            if (paginatedData.items.length === 0) {
+                cardsGrid.style.display = 'none';
+                noResults.style.display = 'block';
+            } else {
+                cardsGrid.style.display = 'grid';
+                noResults.style.display = 'none';
+                paginatedData.items.forEach(item => {
+                    const card = createCard(item, currentTab);
+                    cardsGrid.appendChild(card);
+                });
+            }
+            createPagination(paginatedData.currentPage, paginatedData.totalPages);
+            showRandomFact();
+        }
+
+        function switchTab(newTab) {
+            currentTab = newTab;
+            currentPage = 1;
+            searchTerm = '';
+            filterValue = 'all';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterSelect').value = 'all';
+            document.querySelectorAll('.nav-link[data-tab]').forEach(link => {
+                link.classList.toggle('active', link.dataset.tab === newTab);
+            });
+            const placeholders = {
+                characters: 'Поиск персонажей...',
+                locations: 'Поиск локаций...',
+                episodes: 'Поиск эпизодов...'
+            };
+            document.getElementById('searchInput').placeholder = placeholders[newTab];
+            const filterSelect = document.getElementById('filterSelect');
+            filterSelect.innerHTML = '';
+            let options;
+            switch (newTab) {
+                case 'characters':
+                    options = [
+                        { value: 'all', label: 'Все статусы' },
+                        { value: 'alive', label: 'Живые' },
+                        { value: 'dead', label: 'Мёртвые' },
+                        { value: 'unknown', label: 'Неизвестно' }
+                    ];
+                    break;
+                case 'locations':
+                    options = [
+                        { value: 'all', label: 'Все типы' },
+                        { value: 'планета', label: 'Планеты' },
+                        { value: 'космическая станция', label: 'Космические станции' },
+                        { value: 'учебное заведение', label: 'Учебные заведения' },
+                        { value: 'микровселенная', label: 'Микровселенные' },
+                        { value: 'измерение', label: 'Измерения' }
+                    ];
+                    break;
+                case 'episodes':
+                    options = [
+                        { value: 'all', label: 'Все сезоны' },
+                        { value: 's01', label: 'Сезон 1' }
+                    ];
+                    break;
+            }
+            options.forEach(option => {
+                const optionElement = document.createElement('option');
+                optionElement.value = option.value;
+                optionElement.textContent = option.label;
+                filterSelect.appendChild(optionElement);
+            });
+            render();
+        }
+
+        function changePage(newPage) {
+            currentPage = newPage;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const themeToggle = document.getElementById('themeToggle');
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            themeToggle.textContent = newTheme === 'dark' ? '🌙' : '☀️';
+            try {
+                localStorage.setItem('rickMortyTheme', newTheme);
+            } catch (e) {
+                console.warn('Не удалось сохранить тему');
+            }
+        }
+
+        // Инициализация
+        function init() {
+            try {
+                const savedTheme = localStorage.getItem('rickMortyTheme') || 'dark';
+                document.body.setAttribute('data-theme', savedTheme);
+                document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+            } catch (e) {
+                console.warn('Не удалось загрузить тему');
+            }
+
+            document.querySelectorAll('.nav-link[data-tab]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    switchTab(e.target.dataset.tab);
+                });
+            });
+
+            document.getElementById('searchInput').addEventListener('input', debounce((e) => {
+                searchTerm = e.target.value;
+                currentPage = 1;
+                render();
+            }, 300));
+
+            document.getElementById('filterSelect').addEventListener('change', (e) => {
+                filterValue = e.target.value;
+                currentPage = 1;
+                render();
+            });
+
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+            document.getElementById('modalClose').addEventListener('click', hideModal);
+            document.getElementById('modalOverlay').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) {
+                    hideModal();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.getElementById('modalOverlay').style.display === 'flex') {
+                    hideModal();
+                }
+            });
+
+            // Загрузка данных с API
+            loadData();
+
+            console.log(`
+        ██╗  ██╗ ██████╗ ██████╗ ███████╗
+        ██║  ██║██╔═══██╗██╔══██╗██╔════╝
+        ███████║██║   ██║██████╔╝█████╗
+        ██╔══██║██║   ██║██╔══██╗██╔══╝
+        ██║  ██║╚██████╔╝██║  ██║███████╗
+        ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
+        Добро пожаловать в консоль Рика!
+        Wubba Lubba Dub Dub!
+    `);
+        }
+
+        // Глобальная переменная для данных
+        const data = {};
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
